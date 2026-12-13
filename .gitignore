@@ -1,0 +1,16 @@
+/build/
+/bin/
+/.xmake/
+/sdk/*
+!/sdk/mkdef.py
+/packs/*
+!/packs/README.txt
+/testpacks/
+*.log
+*.pdb
+*.dll
+__pycache__/
+dll-exports.txt
+/config/
+/data/
+/resource_packs/

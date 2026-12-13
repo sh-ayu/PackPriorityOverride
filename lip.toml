@@ -1,0 +1,21 @@
+format = 4
+id = "github.com/sh-ayu/PackPriorityOverride"
+version = "0.3.0-beta.1"
+
+[info]
+name = "PackPriorityOverride"
+description = "Manage Bedrock resource pack priority per server or world."
+tags = ["utility", "visual"]
+
+[[variants.""]]
+side = "client"
+platform = "win-x64"
+preserve = ["mods/PackPriorityOverride/config/", "mods/PackPriorityOverride/packs/"]
+
+[variants."".deps]
+"github.com/LiteLDev/LeviLamina#client" = "26.60.7"
+
+[[variants."".assets]]
+type = "zip"
+urls = ["https://{{id}}/releases/download/v{{version}}/PackPriorityOverride-client-windows-x64.zip"]
+place = [{ src = "PackPriorityOverride/", dest = "mods/PackPriorityOverride/" }]

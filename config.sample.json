@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "enabled": true,
+  "verboseLog": false,
+  "safeMode": false,
+  "composeStrategy": "auto",
+  "hotReload": {
+    "enabled": true,
+    "method": "auto",
+    "mode": "deferred",
+    "watchConfig": true,
+    "minIntervalMs": 5000,
+    "rebuildChunks": true,
+    "allowRescan": true,
+    "atlasTimeoutMs": 15000,
+    "settleMs": 800,
+    "repairSteps": [],
+    "diagComposeTrace": false,
+    "allowExternalRestack": false
+  },
+  "packs": [
+    { "source": "PackB_blue.mcpack", "enabled": true },
+    { "source": "PackA_red.mcpack", "enabled": true }
+  ],
+  "servers": [
+    { "match": "play.example.net", "enabled": true }
+  ],
+  "limits": {
+    "maxArchiveBytes": 268435456,
+    "maxUncompressedBytes": 1073741824,
+    "maxEntries": 20000,
+    "maxEntryBytes": 268435456,
+    "maxCompressionRatio": 200
+  }
+}

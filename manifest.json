@@ -1,0 +1,7 @@
+{
+  "name": "PackPriorityOverride",
+  "entry": "PackPriorityOverride.dll",
+  "version": "0.3.0-beta.1",
+  "type": "native",
+  "platform": "client"
+}
