@@ -607,7 +607,11 @@ void PackPriorityMod::rebuildPlanWithConfigLocked(
     opts.stageDir      = stagedDir();
     opts.limits        = plan->cfg.limits;
     opts.enabled       = plan->cfg.enabled;
-    opts.keepRemoved   = mDeferDeletions; // rescan latch: never delete staged dirs in-world
+    // The game may still hold ResourcePacks pointing at staged dirs once an
+    // import ran in-world (rescan, config hot reload, deferred apply), so latch
+    // deferral for the rest of the session; startup import cleans up.
+    if (mInWorld) mDeferDeletions = true;
+    opts.keepRemoved   = mDeferDeletions;
     for (auto const& p : plan->cfg.packs) opts.priorityOrder.push_back(p.source);
 
     ImportResult imp = importPacks(opts);

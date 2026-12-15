@@ -1040,6 +1040,29 @@ int main() {
         CHECK(!fs::exists(staged));
     });
 
+    runTest("import_disabled_keepRemoved_keeps_staged", [] {
+        fs::path d   = freshDir("packs");
+        fs::path out = freshDir("staged");
+        CHECK(writeZip(d / "A.mcpack", {{"manifest.json", manifestText(kUuidA, "[1, 0, 0]", "A")}}));
+        ppo::ImportOptions o;
+        o.srcDir = d;
+        o.stageDir = out;
+        o.limits = testLimits();
+        auto r1  = ppo::importPacks(o);
+        CHECK_EQ(r1.packs.size(), 1u);
+        fs::path staged = r1.packs[0].stagedPath;
+        // enabled=false saved while in a world: the game may still use the dir.
+        o.enabled     = false;
+        o.keepRemoved = true;
+        auto r2       = ppo::importPacks(o);
+        CHECK(r2.packs.empty());
+        CHECK(fs::exists(staged / "manifest.json"));
+        // Next startup (no deferral) cleans up.
+        o.keepRemoved = false;
+        auto r3       = ppo::importPacks(o);
+        CHECK(!fs::exists(staged));
+    });
+
     runTest("import_folder_pack", [] {
         fs::path d   = freshDir("packs");
         fs::path out = freshDir("staged");
