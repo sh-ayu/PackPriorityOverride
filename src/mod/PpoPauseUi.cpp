@@ -94,6 +94,7 @@
 
 #include "PackPriorityMod.h"
 #include "core/UiPanel.h"
+#include "LLCompat.h"
 
 namespace ppo {
 namespace {
@@ -461,7 +462,7 @@ LL_TYPE_INSTANCE_HOOK(
     PpoPauseCtorHook,
     ::ll::memory::HookPriority::Normal,
     PauseScreenController,
-    &PauseScreenController::$ctor,
+    llcompat::constructorThunk<PauseScreenController>(),
     void*,
     ::std::shared_ptr<::PauseScreenModel> model,
     bool                                  overlaySocialDrawerOnce

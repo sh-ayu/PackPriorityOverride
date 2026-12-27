@@ -1,6 +1,7 @@
 #include "ServerUiProtection.h"
 #include "core/Config.h"
 #include "core/ServerUiPolicy.h"
+#include "mod/LLCompat.h"
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -16,6 +17,8 @@
 #include <mc/resources/Pack.h>
 #include <mc/scripting/modules/PackManifest.h>
 #include <mc/platform/UUID.h>
+
+using llcompat::raw;
 
 namespace ppo::serverui {
 namespace {
@@ -96,12 +99,12 @@ void update(ResourcePackStack const& stack, std::set<std::string> const& managed
     if (!enabled || server.empty()) { clear(); return; }
     try {
         auto next = std::make_shared<Snapshot>();
-        for (auto const& item : stack.mStack.get()) {
+        for (auto const& item : raw(stack.mStack)) {
             auto pack = item.mPack.get();
             if (!pack || !pack->mImpl.get() || !pack->mImpl.get()->mPack.get()) continue;
             auto const* manifest = pack->mImpl.get()->mPack.get()->mManifest.get();
             if (!manifest) continue;
-            auto uuid = toLower(manifest->mIdentity->mId->asString());
+            auto uuid = toLower(raw(raw(manifest->mIdentity).mId).asString());
             bool isServer = std::find(server.begin(), server.end(), uuid) != server.end();
             bool isLocal = managed.count(uuid) != 0;
             // A shared UUID cannot be attributed safely.

@@ -58,6 +58,7 @@
 #include "core/UiPanel.h"
 #include "PpoOverlay.h"
 #include "ServerUiProtection.h"
+#include "mod/LLCompat.h"
 
 #include <algorithm>
 #include <chrono>
@@ -116,6 +117,8 @@
 #include <mc/resources/ResourcePackStack.h>
 #include <mc/scripting/modules/PackManifest.h>
 
+using llcompat::raw;
+
 namespace ppo {
 namespace {
 
@@ -151,8 +154,8 @@ bool entryIdentity(PackInstance const& pi, std::string& uuidOut, std::string& na
         if (!impl || !impl->mPack.get()) return false;
         auto const* manifest = impl->mPack.get()->mManifest.get();
         if (!manifest) return false;
-        uuidOut = toLower(manifest->mIdentity->mId->asString());
-        nameOut = manifest->mName.get();
+        uuidOut = toLower(raw(raw(manifest->mIdentity).mId).asString());
+        nameOut = raw(manifest->mName);
         return true;
     } catch (...) {
         return false;
@@ -347,7 +350,7 @@ LL_TYPE_INSTANCE_HOOK(
                 long long                 entryCount = -1;
                 std::vector<std::string>  firstIds;
                 if (stack) {
-                    auto const& vec = stack->mStack.get();
+                    auto const& vec = raw(stack->mStack);
                     entryCount      = static_cast<long long>(vec.size());
                     for (std::size_t i = 0; i < vec.size() && i < 3; ++i) {
                         std::string uuid, name;
@@ -399,11 +402,11 @@ LL_TYPE_INSTANCE_HOOK(
     if (mod().isFailed()) return;
     try {
         std::vector<ServerPackInfo> infos;
-        for (auto const& e : packet.mResourcePacks.get()) {
+        for (auto const& e : raw(packet.mResourcePacks)) {
             ServerPackInfo si;
             try {
-                si.uuid    = toLower(e.mPackIdVersion->mId->asString());
-                si.version = e.mPackIdVersion->mVersion->asString();
+                si.uuid    = toLower(raw(raw(e.mPackIdVersion).mId).asString());
+                si.version = raw(raw(e.mPackIdVersion).mVersion).asString();
             } catch (...) {
                 continue;
             }
@@ -1439,7 +1442,7 @@ std::size_t PackPriorityMod::addActivePacks(
                 continue;
             }
             auto const* manifest = chosenManifest;
-            auto sp = repo.getResourcePackForPackId(manifest->mIdentity.get());
+            auto sp = repo.getResourcePackForPackId(raw(manifest->mIdentity));
             if (!sp) {
                 if (!missingWarned(ap.uuid)) {
                     noteMissingWarned(ap.uuid);
@@ -1497,12 +1500,12 @@ ComposeEntryInfo PackPriorityMod::beforeCompose(
         if (!clientMgr || !repo || clientMgr != mgr) return entry;
 
         try {
-            entry.sizeAtEntry = output.mStack.get().size();
+            entry.sizeAtEntry = raw(output.mStack).size();
         } catch (...) {
             return entry;
         }
         entry.applies = true;
-        for (auto const& pack : globalStack.mStack.get()) {
+        for (auto const& pack : raw(globalStack.mStack)) {
             std::string uuid, name;
             if (!entryIdentity(pack, uuid, name)) entry.globalIdentitiesKnown = false;
             else entry.globalUuids.insert(uuid);
@@ -1550,7 +1553,7 @@ void PackPriorityMod::afterCompose(
         // The composed stack, as left by origin.
         std::vector<std::string> postUuids, postNames;
         try {
-            auto& v = output.mStack.get();
+            auto& v = raw(output.mStack);
             postUuids.reserve(v.size());
             postNames.reserve(v.size());
             for (PackInstance const& pi : v) {
@@ -1681,7 +1684,7 @@ void PackPriorityMod::afterCompose(
         std::vector<KeptEntry> kept;
         std::size_t            keptCount = 0;
         {
-            auto& vec = output.mStack.get();
+            auto& vec = raw(output.mStack);
             kept.reserve(vec.size());
             for (PackInstance const& pi : vec) {
                 std::string uuid, name;
@@ -1723,7 +1726,7 @@ void PackPriorityMod::afterCompose(
         std::size_t keptBack  = 0;
         long long   dupLower2 = 0;
         {
-            auto& v = output.mStack.get();
+            auto& v = raw(output.mStack);
             std::vector<char> used(v.size(), 0);
             for (auto const& k : kept) {
                 for (size_t i = 0; i < v.size(); ++i) {
@@ -1774,7 +1777,7 @@ void PackPriorityMod::afterCompose(
         // 4) Verbose dump + status.
         std::vector<std::string> order, names;
         {
-            auto& v3 = output.mStack.get();
+            auto& v3 = raw(output.mStack);
             for (size_t i = 0; i < v3.size() && i < 512; ++i) {
                 std::string uuid, name;
                 if (entryIdentity(v3[i], uuid, name)) {
@@ -1788,7 +1791,7 @@ void PackPriorityMod::afterCompose(
         }
         bool pinned = true;
         {
-            auto& v4 = output.mStack.get();
+            auto& v4 = raw(output.mStack);
             if (v4.size() < plan->resolved.active.size()) pinned = false;
             else {
                 for (size_t i = 0; i < plan->resolved.active.size(); ++i) {
@@ -5347,8 +5350,8 @@ void PackPriorityMod::runFullRestackSkinReload(
                 blockNote = "no client level";
             } else {
                 ::LevelData const&         levelData  = lvl->getLevelData();
-                ::ExperimentStorage const& expStorage = levelData.mExperiments.get();
-                std::size_t const          expCount   = expStorage.mExperimentData.get().size();
+                ::ExperimentStorage const& expStorage = raw(levelData.mExperiments);
+                std::size_t const          expCount   = raw(expStorage.mExperimentData).size();
                 if (expCount > 512) {
                     blockNote = "unexpected mExperimentData size=" + std::to_string(expCount);
                 } else {
